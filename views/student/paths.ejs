@@ -1,0 +1,94 @@
+<%- include('../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../partials/studentSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../partials/topbar', { pageHeading: 'Learning Paths' }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
+      <%- include('../partials/flash') %>
+
+      <!-- Search & Filter Bar -->
+      <form action="/paths" method="GET" class="card p-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"></i>
+          <input
+            type="text"
+            name="q"
+            value="<%= filters.q %>"
+            placeholder="Search learning paths..."
+            class="input-field pl-10"
+          />
+        </div>
+        <select name="difficulty" data-auto-submit class="input-field sm:w-44">
+          <option value="">All levels</option>
+          <option value="Beginner" <%= filters.difficulty === 'Beginner' ? 'selected' : '' %>>Beginner</option>
+          <option value="Intermediate" <%= filters.difficulty === 'Intermediate' ? 'selected' : '' %>>Intermediate</option>
+          <option value="Advanced" <%= filters.difficulty === 'Advanced' ? 'selected' : '' %>>Advanced</option>
+        </select>
+        <div class="flex gap-2">
+          <button type="submit" class="btn-primary py-2.5">Filter</button>
+          <% if (filters.q || filters.difficulty) { %>
+            <a href="/paths" class="btn-secondary py-2.5">Reset</a>
+          <% } %>
+        </div>
+      </form>
+
+      <% if (paths.length > 0) { %>
+        <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          <% paths.forEach((p) => { %>
+            <a href="/paths/<%= p.slug %>" class="card-interactive flex flex-col overflow-hidden p-0 group">
+              <div class="aspect-video w-full overflow-hidden border-b border-border bg-bg">
+                <img
+                  src="<%= p.thumbnail || '/images/devpath-placeholder.svg' %>"
+                  alt="<%= p.title %>"
+                  class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  loading="lazy"
+                />
+              </div>
+              <div class="flex flex-1 flex-col p-5">
+                <div class="mb-2.5 flex items-center justify-between gap-2">
+                  <span class="<%= difficultyBadgeClass(p.difficulty) %>"><%= p.difficulty %></span>
+                  <span class="text-xs text-text-muted"><%= p.estimatedDuration %></span>
+                </div>
+                <h2 class="text-lg font-semibold text-text-main group-hover:text-accent transition-colors"><%= p.title %></h2>
+                <p class="mt-2 line-clamp-3 flex-1 text-sm text-text-muted"><%= p.description %></p>
+
+                <div class="mt-4 flex items-center gap-4 text-xs text-text-muted">
+                  <span class="inline-flex items-center gap-1.5">
+                    <i data-lucide="layers" class="h-3.5 w-3.5"></i>
+                    <%= p.totalModules %> modules
+                  </span>
+                  <span class="inline-flex items-center gap-1.5">
+                    <i data-lucide="play-circle" class="h-3.5 w-3.5"></i>
+                    <%= p.totalLessons %> lessons
+                  </span>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-border">
+                  <div class="mb-1.5 flex items-center justify-between text-xs">
+                    <span class="text-text-muted"><%= p.completedAll ? 'Completed' : (p.started ? 'In progress' : 'Not started') %></span>
+                    <span class="font-medium text-accent"><%= p.progressPercent %>%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width: <%= p.progressPercent %>%"></div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <%- include('../partials/emptyState', {
+          icon: 'search',
+          heading: 'No matching learning paths',
+          description: filters.q || filters.difficulty ? 'Try clearing your search or choosing a different difficulty level.' : 'Published learning paths will appear here once created by the admin.',
+          actionHref: (filters.q || filters.difficulty) ? '/paths' : '',
+          actionLabel: (filters.q || filters.difficulty) ? 'Clear Filters' : '',
+          actionIcon: 'x'
+        }) %>
+      <% } %>
+    </main>
+  </div>
+</div>
+<%- include('../partials/scripts') %>

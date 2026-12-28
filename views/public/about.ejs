@@ -1,0 +1,78 @@
+<%- include('../partials/head') %>
+<div class="flex min-h-screen flex-col">
+  <%- include('../partials/publicNavbar') %>
+
+  <main class="flex-1">
+    <section class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="mb-8 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
+        <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
+        <span>About DevPath</span>
+      </div>
+
+      <h1 class="text-3xl font-bold tracking-tight text-text-main sm:text-4xl">
+        Why another learning platform?
+      </h1>
+      <p class="mt-4 text-base leading-relaxed text-text-muted">
+        Great software engineering tutorials already exist for free on YouTube and in official documentation. The hard part isn’t finding content—it’s knowing which resources are worth your time, what order to watch them in, and what to actually build after watching.
+      </p>
+
+      <div class="mt-10 grid gap-5 sm:grid-cols-2">
+        <div class="card">
+          <h2 class="flex items-center gap-2 text-base font-semibold text-text-main">
+            <i data-lucide="shield-check" class="h-4 w-4 text-accent"></i>
+            Curated by hand
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-text-muted">
+            DevPath isn’t an open video feed. Every learning path, module, video link, documentation reference, and practice task is intentionally curated by the platform admin.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 class="flex items-center gap-2 text-base font-semibold text-text-main">
+            <i data-lucide="check-square" class="h-4 w-4 text-accent"></i>
+            Action over passive watching
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-text-muted">
+            Each lesson emphasizes learning objectives and practical assignments so you actively reinforce concepts instead of binge-watching playlists.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 class="flex items-center gap-2 text-base font-semibold text-text-main">
+            <i data-lucide="bookmark-check" class="h-4 w-4 text-accent"></i>
+            Personal momentum
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-text-muted">
+            Your progress is tracked per lesson and per path. Open your dashboard and immediately resume at the exact lesson where you left off.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 class="flex items-center gap-2 text-base font-semibold text-text-main">
+            <i data-lucide="lock" class="h-4 w-4 text-accent"></i>
+            Clean &amp; privacy-conscious
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-text-muted">
+            Videos use YouTube’s privacy-enhanced embed mode, passwords are hashed with bcrypt, and your progress is private to your account and the platform mentor.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-12 rounded-xl border border-border bg-card p-6 sm:flex sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-text-main">Ready to start a path?</h2>
+          <p class="mt-1 text-sm text-text-muted">Create your student account in seconds and start tracking your learning.</p>
+        </div>
+        <div class="mt-4 sm:mt-0 sm:shrink-0">
+          <a href="<%= currentUser ? '/dashboard' : '/register' %>" class="btn-primary">
+            <span><%= currentUser ? 'Open Dashboard' : 'Create Account' %></span>
+            <i data-lucide="arrow-right" class="h-4 w-4"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <%- include('../partials/publicFooter') %>
+</div>
+<%- include('../partials/scripts') %>

@@ -1,0 +1,159 @@
+<%- include('../partials/head') %>
+<div class="flex min-h-screen flex-col">
+  <%- include('../partials/publicNavbar') %>
+
+  <main class="flex-1">
+    <!-- Hero -->
+    <section class="relative overflow-hidden border-b border-border">
+      <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+        <div class="mx-auto max-w-3xl text-center">
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3.5 py-1 text-xs font-medium text-accent">
+            <i data-lucide="compass" class="h-3.5 w-3.5"></i>
+            <span>Curated learning paths. Zero tutorial hell.</span>
+          </div>
+          <h1 class="text-4xl font-bold tracking-tight text-text-main sm:text-5xl lg:text-6xl">
+            Learn software engineering in a <span class="text-accent">clear sequence</span>.
+          </h1>
+          <p class="mt-6 text-base leading-relaxed text-text-muted sm:text-lg">
+            DevPath organizes hand-picked YouTube lessons, official documentation, and hands-on practice tasks into structured roadmaps so you always know exactly what to study next.
+          </p>
+          <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <% if (currentUser) { %>
+              <a href="<%= currentUser.role === 'admin' ? '/admin' : '/dashboard' %>" class="btn-primary w-full px-6 py-3 text-base sm:w-auto">
+                <span>Go to Dashboard</span>
+                <i data-lucide="arrow-right" class="h-4 w-4"></i>
+              </a>
+              <a href="/paths" class="btn-secondary w-full px-6 py-3 text-base sm:w-auto">Browse Learning Paths</a>
+            <% } else { %>
+              <a href="/register" class="btn-primary w-full px-6 py-3 text-base sm:w-auto">
+                <span>Start Learning</span>
+                <i data-lucide="arrow-right" class="h-4 w-4"></i>
+              </a>
+              <a href="/login" class="btn-secondary w-full px-6 py-3 text-base sm:w-auto">Sign In</a>
+            <% } %>
+          </div>
+
+          <div class="mt-12 grid grid-cols-3 gap-4 border-t border-border/80 pt-8 sm:gap-8">
+            <div>
+              <p class="text-2xl font-bold text-text-main sm:text-3xl"><%= stats.totalPaths %></p>
+              <p class="mt-1 text-xs text-text-muted sm:text-sm">Published Paths</p>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-text-main sm:text-3xl"><%= stats.totalLessons %></p>
+              <p class="mt-1 text-xs text-text-muted sm:text-sm">Curated Lessons</p>
+            </div>
+            <div>
+              <p class="text-2xl font-bold text-accent sm:text-3xl">100%</p>
+              <p class="mt-1 text-xs text-text-muted sm:text-sm">Focused Flow</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="mb-10 max-w-2xl">
+        <h2 class="text-2xl font-bold tracking-tight text-text-main sm:text-3xl">Built for real progress</h2>
+        <p class="mt-2 text-sm text-text-muted sm:text-base">
+          Stop opening 15 browser tabs and losing track of what you learned yesterday.
+        </p>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        <div class="card">
+          <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
+            <i data-lucide="list-ordered" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-base font-semibold text-text-main">Structured Sequences</h3>
+          <p class="mt-2 text-sm leading-relaxed text-text-muted">
+            Every path is broken down into ordered modules and lessons so concepts build logically without gaps.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
+            <i data-lucide="book-open-check" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-base font-semibold text-text-main">Objectives &amp; Practice</h3>
+          <p class="mt-2 text-sm leading-relaxed text-text-muted">
+            Each lesson pairs the video with clear objectives, trusted documentation links, and concrete assignments.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
+            <i data-lucide="trending-up" class="h-5 w-5"></i>
+          </div>
+          <h3 class="text-base font-semibold text-text-main">Individual Progress</h3>
+          <p class="mt-2 text-sm leading-relaxed text-text-muted">
+            Mark lessons complete as you go and jump straight back into your next incomplete lesson anytime.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Paths -->
+    <section class="border-t border-border bg-sidebar/30">
+      <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-text-main">Available Learning Paths</h2>
+            <p class="mt-1 text-sm text-text-muted">Hand-selected curricula ready to follow today.</p>
+          </div>
+          <a href="<%= currentUser ? '/paths' : '/register' %>" class="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover transition-colors">
+            <span>View all paths</span>
+            <i data-lucide="arrow-right" class="h-4 w-4"></i>
+          </a>
+        </div>
+
+        <% if (featuredPaths.length > 0) { %>
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <% featuredPaths.forEach((p) => { %>
+              <article class="card-interactive flex flex-col overflow-hidden p-0">
+                <div class="aspect-video w-full overflow-hidden border-b border-border bg-bg">
+                  <img
+                    src="<%= p.thumbnail || '/images/devpath-placeholder.svg' %>"
+                    alt="<%= p.title %>"
+                    class="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                  <div class="mb-3 flex items-center justify-between gap-2">
+                    <span class="<%= difficultyBadgeClass(p.difficulty) %>"><%= p.difficulty %></span>
+                    <span class="text-xs text-text-muted"><%= p.estimatedDuration %></span>
+                  </div>
+                  <h3 class="text-lg font-semibold text-text-main"><%= p.title %></h3>
+                  <p class="mt-2 line-clamp-2 flex-1 text-sm text-text-muted"><%= p.description %></p>
+                  <div class="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs text-text-muted">
+                    <span class="inline-flex items-center gap-1.5">
+                      <i data-lucide="layers" class="h-3.5 w-3.5"></i>
+                      <%= p.totalModules %> modules
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                      <i data-lucide="play-circle" class="h-3.5 w-3.5"></i>
+                      <%= p.totalLessons %> lessons
+                    </span>
+                  </div>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <%- include('../partials/emptyState', {
+            icon: 'map',
+            heading: 'New learning paths are being curated',
+            description: 'Create an account now and your dashboard will light up as soon as paths are published.',
+            actionHref: currentUser ? '/dashboard' : '/register',
+            actionLabel: currentUser ? 'Go to Dashboard' : 'Create Student Account',
+            actionIcon: 'arrow-right'
+          }) %>
+        <% } %>
+      </div>
+    </section>
+  </main>
+
+  <%- include('../partials/publicFooter') %>
+</div>
+<%- include('../partials/scripts') %>

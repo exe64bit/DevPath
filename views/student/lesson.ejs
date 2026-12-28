@@ -1,0 +1,223 @@
+<%- include('../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../partials/studentSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../partials/topbar', { pageHeading: pathDoc.title }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <%- include('../partials/flash') %>
+
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <a href="/paths/<%= pathDoc.slug %>" class="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-main transition-colors">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          <span>Back to <%= pathDoc.title %></span>
+        </a>
+        <span id="lesson-status-badge" class="<%= isCompleted ? 'badge-green' : 'badge' %>">
+          <%= isCompleted ? 'Completed' : 'In Progress' %>
+        </span>
+      </div>
+
+      <div class="grid gap-6 xl:grid-cols-12">
+        <!-- Main Lesson Content -->
+        <div class="xl:col-span-8 space-y-6">
+          <!-- Embedded Video -->
+          <% if (embedUrl) { %>
+            <div class="video-frame">
+              <iframe
+                src="<%= embedUrl %>"
+                title="<%= lessonDoc.title %>"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+          <% } else { %>
+            <div class="card flex flex-col items-center justify-center py-16 text-center">
+              <i data-lucide="video-off" class="h-8 w-8 text-text-muted mb-3"></i>
+              <p class="text-sm font-medium text-text-main">Video URL unavailable</p>
+              <p class="mt-1 text-xs text-text-muted">The admin needs to update this lesson's YouTube link.</p>
+            </div>
+          <% } %>
+
+          <!-- Title & Completion Action -->
+          <div class="card space-y-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div class="min-w-0">
+                <p class="text-xs font-medium uppercase tracking-wider text-accent">
+                  <%= moduleDoc.title %> &middot; Lesson <%= currentIdx %> of <%= curriculum.totalLessons %>
+                </p>
+                <h2 class="mt-1 text-2xl font-bold tracking-tight text-text-main"><%= lessonDoc.title %></h2>
+                <% if (lessonDoc.duration) { %>
+                  <p class="mt-1.5 inline-flex items-center gap-1.5 text-xs text-text-muted">
+                    <i data-lucide="clock" class="h-3.5 w-3.5"></i>
+                    <%= lessonDoc.duration %>
+                  </p>
+                <% } %>
+              </div>
+
+              <form id="lesson-progress-form" action="/progress/lessons/<%= lessonDoc._id %>/toggle" method="POST" class="shrink-0">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="completed" value="<%= isCompleted ? 'false' : 'true' %>" />
+                <button
+                  id="lesson-progress-btn"
+                  type="submit"
+                  class="<%= isCompleted ? 'btn-secondary border-accent/40 text-accent' : 'btn-primary' %> w-full sm:w-auto"
+                >
+                  <i data-lucide="<%= isCompleted ? 'check-circle-2' : 'circle' %>" class="h-4 w-4"></i>
+                  <span id="lesson-progress-label"><%= isCompleted ? 'Completed' : 'Mark as Completed' %></span>
+                </button>
+              </form>
+            </div>
+
+            <% if (lessonDoc.description) { %>
+              <div class="border-t border-border pt-4">
+                <h3 class="text-sm font-semibold text-text-main mb-2">Lesson Notes</h3>
+                <p class="whitespace-pre-line text-sm leading-relaxed text-text-muted"><%= lessonDoc.description %></p>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Learning Objectives -->
+          <% if (lessonDoc.learningObjectives && lessonDoc.learningObjectives.length > 0) { %>
+            <div class="card">
+              <h3 class="flex items-center gap-2 text-base font-semibold text-text-main mb-3.5">
+                <i data-lucide="target" class="h-4 w-4 text-accent"></i>
+                <span>Learning Objectives</span>
+              </h3>
+              <ul class="space-y-2.5">
+                <% lessonDoc.learningObjectives.forEach((obj) => { %>
+                  <li class="flex items-start gap-2.5 text-sm text-text-muted">
+                    <i data-lucide="check-circle-2" class="h-4 w-4 shrink-0 text-accent mt-0.5"></i>
+                    <span><%= obj %></span>
+                  </li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+
+          <!-- Practice Assignments -->
+          <% if (lessonDoc.assignments && lessonDoc.assignments.length > 0) { %>
+            <div class="card">
+              <h3 class="flex items-center gap-2 text-base font-semibold text-text-main mb-3.5">
+                <i data-lucide="code" class="h-4 w-4 text-accent"></i>
+                <span>Practice Assignments</span>
+              </h3>
+              <ol class="space-y-3">
+                <% lessonDoc.assignments.forEach((task, idx) => { %>
+                  <li class="flex items-start gap-3 rounded-lg border border-border bg-bg/60 p-3.5 text-sm text-text-main">
+                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-accent/30 bg-accent/10 font-mono text-xs font-semibold text-accent"><%= idx + 1 %></span>
+                    <span class="leading-relaxed"><%= task %></span>
+                  </li>
+                <% }) %>
+              </ol>
+            </div>
+          <% } %>
+
+          <!-- External Resources -->
+          <% if (lessonDoc.resources && lessonDoc.resources.length > 0) { %>
+            <div class="card">
+              <h3 class="flex items-center gap-2 text-base font-semibold text-text-main mb-3.5">
+                <i data-lucide="book-open" class="h-4 w-4 text-accent"></i>
+                <span>Important Resources</span>
+              </h3>
+              <div class="grid gap-2.5 sm:grid-cols-2">
+                <% lessonDoc.resources.forEach((resItem) => { %>
+                  <a
+                    href="<%= resItem.url %>"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between gap-3 rounded-lg border border-border bg-bg/60 px-4 py-3 text-sm text-text-main transition-colors hover:border-accent/40 hover:bg-card-hover"
+                  >
+                    <span class="truncate font-medium"><%= resItem.title %></span>
+                    <i data-lucide="external-link" class="h-4 w-4 shrink-0 text-accent"></i>
+                  </a>
+                <% }) %>
+              </div>
+            </div>
+          <% } %>
+
+          <!-- Prev / Next Navigation -->
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pt-2">
+            <% if (prevLesson) { %>
+              <a href="/lessons/<%= prevLesson._id %>" class="btn-secondary justify-start">
+                <i data-lucide="chevron-left" class="h-4 w-4"></i>
+                <div class="text-left min-w-0">
+                  <p class="text-[11px] font-normal text-text-muted">Previous lesson</p>
+                  <p class="truncate text-xs font-semibold text-text-main max-w-[200px]"><%= prevLesson.title %></p>
+                </div>
+              </a>
+            <% } else { %>
+              <div></div>
+            <% } %>
+
+            <% if (nextLesson) { %>
+              <a href="/lessons/<%= nextLesson._id %>" class="btn-primary justify-end">
+                <div class="text-right min-w-0">
+                  <p class="text-[11px] font-normal text-[#06120B]/75">Next lesson</p>
+                  <p class="truncate text-xs font-semibold max-w-[200px]"><%= nextLesson.title %></p>
+                </div>
+                <i data-lucide="chevron-right" class="h-4 w-4"></i>
+              </a>
+            <% } else { %>
+              <a href="/paths/<%= pathDoc.slug %>" class="btn-secondary">
+                <i data-lucide="award" class="h-4 w-4 text-accent"></i>
+                <span>Back to Path Overview</span>
+              </a>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Curriculum Sidebar Outline -->
+        <aside class="xl:col-span-4">
+          <div class="card p-0 overflow-hidden sticky top-20">
+            <div class="border-b border-border bg-sidebar/60 p-4">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span id="path-progress-count" class="text-text-muted"><%= curriculum.completedLessons %>/<%= curriculum.totalLessons %> lessons</span>
+                <span id="path-progress-text" class="font-semibold text-accent"><%= curriculum.progressPercent %>%</span>
+              </div>
+              <div class="progress-track">
+                <div id="path-progress-bar" class="progress-fill" style="width: <%= curriculum.progressPercent %>%"></div>
+              </div>
+            </div>
+
+            <div class="max-h-[65vh] overflow-y-auto divide-y divide-border">
+              <% curriculum.modules.forEach((mod, mIdx) => { %>
+                <div>
+                  <div class="bg-bg/40 px-4 py-2.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-text-muted">Module <%= mIdx + 1 %></p>
+                    <p class="text-xs font-semibold text-text-main mt-0.5"><%= mod.title %></p>
+                  </div>
+                  <ul>
+                    <% mod.lessons.forEach((item) => { %>
+                      <% const active = item._id.toString() === lessonDoc._id.toString(); %>
+                      <li data-lesson-item="<%= item._id %>">
+                        <a
+                          href="/lessons/<%= item._id %>"
+                          class="flex items-start gap-2.5 px-4 py-3 text-xs transition-colors <%= active ? 'bg-accent/10 text-accent border-l-2 border-accent font-medium' : 'text-text-muted hover:bg-card-hover hover:text-text-main' %>"
+                        >
+                          <i
+                            data-lesson-icon
+                            data-lucide="<%= item.completed ? 'check-circle-2' : 'play-circle' %>"
+                            class="h-4 w-4 shrink-0 mt-0.5 <%= item.completed ? 'text-accent' : (active ? 'text-accent' : 'text-text-muted') %>"
+                          ></i>
+                          <div class="min-w-0 flex-1">
+                            <p class="leading-snug"><%= item.title %></p>
+                            <% if (item.duration) { %>
+                              <p class="mt-0.5 text-[11px] opacity-75"><%= item.duration %></p>
+                            <% } %>
+                          </div>
+                        </a>
+                      </li>
+                    <% }) %>
+                  </ul>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<%- include('../partials/scripts') %>

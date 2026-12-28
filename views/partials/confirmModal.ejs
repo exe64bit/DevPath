@@ -1,0 +1,20 @@
+<div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+  <div id="confirm-modal-backdrop" class="fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
+  <div class="relative z-10 w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-soft">
+    <div class="flex items-start gap-3.5">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-400">
+        <i data-lucide="alert-triangle" class="h-5 w-5"></i>
+      </div>
+      <div class="min-w-0">
+        <h3 id="confirm-modal-title" class="text-base font-semibold text-text-main">Confirm deletion</h3>
+        <p id="confirm-modal-message" class="mt-1.5 text-sm text-text-muted leading-relaxed">
+          Are you sure you want to proceed? This action cannot be undone.
+        </p>
+      </div>
+    </div>
+    <div class="mt-6 flex items-center justify-end gap-2.5">
+      <button type="button" id="confirm-modal-cancel" class="btn-secondary">Cancel</button>
+      <button type="button" id="confirm-modal-confirm" class="btn-danger">Delete</button>
+    </div>
+  </div>
+</div>

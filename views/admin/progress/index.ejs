@@ -1,0 +1,115 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', { pageHeading: 'Student Progress' }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
+      <%- include('../../partials/flash') %>
+
+      <% if (rows.length > 0) { %>
+        <div class="card p-0 overflow-hidden">
+          <div class="border-b border-border px-5 py-4">
+            <h2 class="text-sm font-semibold text-text-main">Learner Progress Matrix</h2>
+            <p class="mt-0.5 text-xs text-text-muted">Track completion across all published learning paths.</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-border bg-sidebar/60">
+                <tr>
+                  <th class="table-th">Student</th>
+                  <th class="table-th">Path Breakdown</th>
+                  <th class="table-th">Completed</th>
+                  <th class="table-th">Last Active</th>
+                  <th class="table-th text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <% rows.forEach((row) => { %>
+                  <tr class="hover:bg-card-hover/40 transition-colors">
+                    <td class="table-td">
+                      <p class="font-medium text-text-main"><%= row.name %></p>
+                      <p class="text-xs text-text-muted"><%= row.email %></p>
+                    </td>
+                    <td class="table-td min-w-[240px]">
+                      <% if (row.pathBreakdown.length > 0) { %>
+                        <div class="space-y-2">
+                          <% row.pathBreakdown.slice(0, 3).forEach((pb) => { %>
+                            <div>
+                              <div class="flex items-center justify-between text-[11px] mb-0.5">
+                                <span class="truncate max-w-[180px] text-text-muted"><%= pb.title %></span>
+                                <span class="text-text-main font-medium"><%= pb.pct %>%</span>
+                              </div>
+                              <div class="progress-track h-1.5">
+                                <div class="progress-fill" style="width: <%= pb.pct %>%"></div>
+                              </div>
+                            </div>
+                          <% }) %>
+                        </div>
+                      <% } else { %>
+                        <span class="text-xs text-text-muted">No published paths</span>
+                      <% } %>
+                    </td>
+                    <td class="table-td text-sm font-semibold text-accent"><%= row.totalCompleted %></td>
+                    <td class="table-td text-xs text-text-muted whitespace-nowrap">
+                      <%= row.lastAt ? formatRelativeDate(row.lastAt) : 'No activity' %>
+                    </td>
+                    <td class="table-td text-right">
+                      <a href="/admin/students/<%= row._id %>/progress" class="btn-secondary py-1.5 px-3 text-xs">Inspect</a>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <% if (pagination.totalPages > 1) { %>
+          <div class="flex items-center justify-between pt-2">
+            <p class="text-xs text-text-muted">Page <%= pagination.page %> of <%= pagination.totalPages %></p>
+            <div class="flex gap-2">
+              <% if (pagination.hasPrev) { %>
+                <a href="/admin/progress?page=<%= pagination.page - 1 %>" class="btn-secondary py-1.5 px-3 text-xs">Previous</a>
+              <% } %>
+              <% if (pagination.hasNext) { %>
+                <a href="/admin/progress?page=<%= pagination.page + 1 %>" class="btn-secondary py-1.5 px-3 text-xs">Next</a>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+      <% } else { %>
+        <%- include('../../partials/emptyState', {
+          icon: 'bar-chart-3',
+          heading: 'No student progress yet',
+          description: 'Once students register and complete lessons, their progress will show up here.'
+        }) %>
+      <% } %>
+
+      <!-- Recent Activity Feed -->
+      <section class="card p-0 overflow-hidden">
+        <div class="border-b border-border px-5 py-4">
+          <h2 class="text-sm font-semibold text-text-main">Latest Activity</h2>
+        </div>
+        <% if (recentActivity.length > 0) { %>
+          <ul class="divide-y divide-border">
+            <% recentActivity.forEach((act) => { %>
+              <li class="flex items-center justify-between gap-3 px-5 py-3.5 text-sm">
+                <div class="min-w-0">
+                  <span class="font-medium text-text-main"><%= act.user.name %></span>
+                  <span class="text-text-muted"> completed </span>
+                  <span class="font-medium text-accent"><%= act.lesson.title %></span>
+                  <span class="text-xs text-text-muted"> in <%= act.learningPath.title %></span>
+                </div>
+                <span class="text-xs text-text-muted shrink-0"><%= formatRelativeDate(act.completedAt) %></span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <p class="px-5 py-6 text-sm text-text-muted">No completed lessons recorded yet.</p>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/scripts') %>

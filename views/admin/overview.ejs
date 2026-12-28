@@ -1,0 +1,147 @@
+<%- include('../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../partials/topbar', {
+      pageHeading: 'Admin Overview',
+      headerAction: { href: '/admin/paths/new', label: 'New Learning Path', icon: 'plus' }
+    }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
+      <%- include('../partials/flash') %>
+
+      <!-- Stats Grid -->
+      <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium uppercase tracking-wider text-text-muted">Total Students</p>
+            <i data-lucide="users" class="h-4 w-4 text-accent"></i>
+          </div>
+          <p class="mt-3 text-3xl font-bold text-text-main"><%= stats.totalStudents %></p>
+          <p class="mt-1 text-xs text-text-muted"><%= stats.totalCompletions %> lesson completions</p>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium uppercase tracking-wider text-text-muted">Learning Paths</p>
+            <i data-lucide="map" class="h-4 w-4 text-accent"></i>
+          </div>
+          <p class="mt-3 text-3xl font-bold text-text-main"><%= stats.totalPaths %></p>
+          <p class="mt-1 text-xs text-text-muted"><%= stats.publishedPaths %> published</p>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium uppercase tracking-wider text-text-muted">Total Modules</p>
+            <i data-lucide="layers" class="h-4 w-4 text-accent"></i>
+          </div>
+          <p class="mt-3 text-3xl font-bold text-text-main"><%= stats.totalModules %></p>
+          <p class="mt-1 text-xs text-text-muted">structured sections</p>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-medium uppercase tracking-wider text-text-muted">Total Lessons</p>
+            <i data-lucide="play-square" class="h-4 w-4 text-accent"></i>
+          </div>
+          <p class="mt-3 text-3xl font-bold text-text-main"><%= stats.totalLessons %></p>
+          <p class="mt-1 text-xs text-text-muted">curated videos</p>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="grid gap-3 sm:grid-cols-3">
+        <a href="/admin/paths/new" class="card-interactive flex items-center gap-3 p-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
+            <i data-lucide="folder-plus" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-text-main">Create Learning Path</p>
+            <p class="text-xs text-text-muted">Start a new curated roadmap</p>
+          </div>
+        </a>
+        <a href="/admin/modules/new" class="card-interactive flex items-center gap-3 p-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
+            <i data-lucide="layers" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-text-main">Add Module</p>
+            <p class="text-xs text-text-muted">Organize path stages</p>
+          </div>
+        </a>
+        <a href="/admin/lessons/new" class="card-interactive flex items-center gap-3 p-4">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/30 bg-accent/10 text-accent">
+            <i data-lucide="video" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <p class="text-sm font-semibold text-text-main">Add Lesson</p>
+            <p class="text-xs text-text-muted">Attach curated YouTube video</p>
+          </div>
+        </a>
+      </section>
+
+      <!-- Recent Tables -->
+      <section class="grid gap-6 xl:grid-cols-2">
+        <div class="card p-0 overflow-hidden">
+          <div class="flex items-center justify-between border-b border-border px-5 py-4">
+            <h2 class="text-sm font-semibold text-text-main">Recently Registered Students</h2>
+            <a href="/admin/students" class="text-xs font-medium text-accent hover:text-accent-hover">View all &rarr;</a>
+          </div>
+
+          <% if (recentStudents.length > 0) { %>
+            <ul class="divide-y divide-border">
+              <% recentStudents.forEach((student) => { %>
+                <li class="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-card-hover/50">
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-text-main"><%= student.name %></p>
+                    <p class="truncate text-xs text-text-muted"><%= student.email %></p>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs text-text-muted hidden sm:inline"><%= formatRelativeDate(student.createdAt) %></span>
+                    <a href="/admin/students/<%= student._id %>/progress" class="btn-ghost py-1.5 text-xs text-accent">Progress</a>
+                  </div>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <div class="p-8 text-center">
+              <p class="text-sm font-medium text-text-main">No students yet</p>
+              <p class="mt-1 text-xs text-text-muted">Share your DevPath link so friends can register.</p>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="card p-0 overflow-hidden">
+          <div class="flex items-center justify-between border-b border-border px-5 py-4">
+            <h2 class="text-sm font-semibold text-text-main">Recent Learning Paths</h2>
+            <a href="/admin/paths" class="text-xs font-medium text-accent hover:text-accent-hover">Manage &rarr;</a>
+          </div>
+
+          <% if (recentPaths.length > 0) { %>
+            <ul class="divide-y divide-border">
+              <% recentPaths.forEach((p) => { %>
+                <li class="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-card-hover/50">
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-text-main"><%= p.title %></p>
+                    <div class="mt-1 flex items-center gap-2">
+                      <span class="<%= difficultyBadgeClass(p.difficulty) %>"><%= p.difficulty %></span>
+                      <span class="<%= p.published ? 'badge-green' : 'badge' %>"><%= p.published ? 'Published' : 'Draft' %></span>
+                    </div>
+                  </div>
+                  <a href="/admin/paths/<%= p._id %>/edit" class="btn-ghost py-1.5 text-xs">Edit</a>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <div class="p-8 text-center">
+              <p class="text-sm font-medium text-text-main">No learning paths created yet</p>
+              <a href="/admin/paths/new" class="btn-secondary mt-3 py-2 text-xs">Create Your First Path</a>
+            </div>
+          <% } %>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<%- include('../partials/scripts') %>

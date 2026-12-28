@@ -1,0 +1,110 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', {
+      pageHeading: 'Learning Paths',
+      headerAction: { href: '/admin/paths/new', label: 'New Path', icon: 'plus' }
+    }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-5">
+      <%- include('../../partials/flash') %>
+
+      <% if (paths.length > 0) { %>
+        <div class="card p-0 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-border bg-sidebar/60">
+                <tr>
+                  <th class="table-th">Path</th>
+                  <th class="table-th">Difficulty</th>
+                  <th class="table-th">Content</th>
+                  <th class="table-th">Status</th>
+                  <th class="table-th">Created</th>
+                  <th class="table-th text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <% paths.forEach((p) => { %>
+                  <tr class="hover:bg-card-hover/40 transition-colors">
+                    <td class="table-td">
+                      <div class="flex items-center gap-3 min-w-[220px]">
+                        <img
+                          src="<%= p.thumbnail || '/images/devpath-placeholder.svg' %>"
+                          alt=""
+                          class="h-10 w-16 rounded-md border border-border object-cover shrink-0 bg-bg"
+                        />
+                        <div class="min-w-0">
+                          <p class="font-medium text-text-main truncate max-w-xs"><%= p.title %></p>
+                          <p class="text-xs text-text-muted"><%= p.estimatedDuration %></p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="table-td">
+                      <span class="<%= difficultyBadgeClass(p.difficulty) %>"><%= p.difficulty %></span>
+                    </td>
+                    <td class="table-td text-xs text-text-muted whitespace-nowrap">
+                      <a href="/admin/modules?path=<%= p._id %>" class="hover:text-accent transition-colors">
+                        <%= p.totalModules %> modules
+                      </a>
+                      &middot;
+                      <a href="/admin/lessons?path=<%= p._id %>" class="hover:text-accent transition-colors">
+                        <%= p.totalLessons %> lessons
+                      </a>
+                    </td>
+                    <td class="table-td">
+                      <span class="<%= p.published ? 'badge-green' : 'badge' %>">
+                        <%= p.published ? 'Published' : 'Draft' %>
+                      </span>
+                    </td>
+                    <td class="table-td text-xs text-text-muted whitespace-nowrap"><%= formatDate(p.createdAt) %></td>
+                    <td class="table-td">
+                      <div class="flex items-center justify-end gap-1.5">
+                        <form action="/admin/paths/<%= p._id %>/toggle-publish" method="POST">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button type="submit" class="btn-ghost px-2.5 py-1.5 text-xs" title="<%= p.published ? 'Unpublish' : 'Publish' %>">
+                            <i data-lucide="<%= p.published ? 'eye-off' : 'eye' %>" class="h-4 w-4"></i>
+                          </button>
+                        </form>
+                        <a href="/admin/modules?path=<%= p._id %>" class="btn-ghost px-2.5 py-1.5 text-xs" title="Manage modules">
+                          <i data-lucide="layers" class="h-4 w-4"></i>
+                        </a>
+                        <a href="/admin/paths/<%= p._id %>/edit" class="btn-ghost px-2.5 py-1.5 text-xs" title="Edit path">
+                          <i data-lucide="pencil" class="h-4 w-4"></i>
+                        </a>
+                        <form
+                          action="/admin/paths/<%= p._id %>/delete"
+                          method="POST"
+                          data-confirm-title="Delete learning path?"
+                          data-confirm-message="Deleting &quot;<%= p.title %>&quot; will permanently remove all its modules, lessons, and student progress records."
+                          data-confirm-label="Delete Path"
+                        >
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button type="submit" class="btn-ghost px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300" title="Delete path">
+                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } else { %>
+        <%- include('../../partials/emptyState', {
+          icon: 'map',
+          heading: 'No learning paths yet',
+          description: 'Create your first curated learning path to start organizing modules and YouTube lessons.',
+          actionHref: '/admin/paths/new',
+          actionLabel: 'Create Learning Path',
+          actionIcon: 'plus'
+        }) %>
+      <% } %>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/confirmModal') %>
+<%- include('../../partials/scripts') %>

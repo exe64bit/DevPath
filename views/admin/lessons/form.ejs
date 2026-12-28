@@ -1,0 +1,228 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', {
+      pageHeading: isEdit ? 'Edit Lesson' : 'Create Lesson'
+    }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <div class="mx-auto max-w-3xl space-y-5">
+        <a href="/admin/lessons" class="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-main transition-colors">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          <span>Back to Lessons</span>
+        </a>
+
+        <div class="card p-6 sm:p-7">
+          <% if (errors && errors.length > 0) { %>
+            <div class="mb-5 rounded-lg border border-red-500/35 bg-red-500/10 p-4 text-sm text-red-400">
+              <ul class="space-y-1">
+                <% errors.forEach((err) => { %>
+                  <li class="flex items-start gap-2">
+                    <i data-lucide="alert-circle" class="h-4 w-4 shrink-0 mt-0.5"></i>
+                    <span><%= err %></span>
+                  </li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+
+          <% if (modules.length === 0) { %>
+            <%- include('../../partials/emptyState', {
+              icon: 'layers',
+              heading: 'Create a module first',
+              description: 'Every lesson belongs inside a module. Create a module before adding lessons.',
+              actionHref: '/admin/modules/new',
+              actionLabel: 'Create Module',
+              actionIcon: 'plus'
+            }) %>
+          <% } else { %>
+            <form action="<%= formAction %>" method="POST" class="space-y-5" data-loading-btn="Saving...">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+              <div class="grid gap-4 sm:grid-cols-12">
+                <div class="sm:col-span-9">
+                  <label for="module" class="label-text">Module <span class="text-red-400">*</span></label>
+                  <select id="module" name="module" required class="input-field">
+                    <% modules.forEach((m) => { %>
+                      <option value="<%= m._id %>" <%= lessonData.module === m._id.toString() ? 'selected' : '' %>>
+                        <%= m.learningPath ? m.learningPath.title + ' → ' : '' %><%= m.title %>
+                      </option>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div class="sm:col-span-3">
+                  <label for="order" class="label-text">Order</label>
+                  <input
+                    id="order"
+                    name="order"
+                    type="number"
+                    min="0"
+                    max="10000"
+                    value="<%= lessonData.order ?? 1 %>"
+                    class="input-field"
+                  />
+                </div>
+              </div>
+
+              <div class="grid gap-4 sm:grid-cols-12">
+                <div class="sm:col-span-9">
+                  <label for="title" class="label-text">Lesson Title <span class="text-red-400">*</span></label>
+                  <input
+                    id="title"
+                    name="title"
+                    type="text"
+                    required
+                    minlength="2"
+                    maxlength="160"
+                    value="<%= lessonData.title || '' %>"
+                    placeholder="e.g., Understanding Async/Await"
+                    class="input-field"
+                  />
+                </div>
+
+                <div class="sm:col-span-3">
+                  <label for="duration" class="label-text">Duration</label>
+                  <input
+                    id="duration"
+                    name="duration"
+                    type="text"
+                    maxlength="40"
+                    value="<%= lessonData.duration || '' %>"
+                    placeholder="e.g., 24 min"
+                    class="input-field"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="youtubeUrl" class="label-text">YouTube Video URL <span class="text-red-400">*</span></label>
+                <input
+                  id="youtubeUrl"
+                  name="youtubeUrl"
+                  type="url"
+                  required
+                  maxlength="500"
+                  value="<%= lessonData.youtubeUrl || '' %>"
+                  placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                  class="input-field"
+                />
+                <p id="youtube-preview-status" class="mt-1.5 text-xs text-text-muted"></p>
+                <div id="youtube-preview" class="hidden mt-3 max-w-xs overflow-hidden rounded-lg border border-border bg-bg">
+                  <img id="youtube-preview-img" alt="YouTube video preview" class="aspect-video w-full object-cover" />
+                </div>
+              </div>
+
+              <div>
+                <label for="description" class="label-text">Lesson Description &amp; Notes</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows="4"
+                  maxlength="5000"
+                  placeholder="Explain what students should pay attention to while watching this video..."
+                  class="input-field"
+                ><%= lessonData.description || '' %></textarea>
+                <p class="mt-1 text-xs text-text-muted">Rendered safely as plain text with preserved line breaks (HTML is escaped).</p>
+              </div>
+
+              <div>
+                <label for="learningObjectivesText" class="label-text">Learning Objectives <span class="text-xs font-normal text-text-muted">(one per line)</span></label>
+                <textarea
+                  id="learningObjectivesText"
+                  name="learningObjectivesText"
+                  rows="3"
+                  placeholder="Explain how Promises resolve and reject&#10;Write clean async/await error handling"
+                  class="input-field font-mono text-xs"
+                ><%= lessonData.learningObjectivesText || '' %></textarea>
+              </div>
+
+              <div>
+                <label for="assignmentsText" class="label-text">Practice Assignments <span class="text-xs font-normal text-text-muted">(one task per line)</span></label>
+                <textarea
+                  id="assignmentsText"
+                  name="assignmentsText"
+                  rows="3"
+                  placeholder="Build a small script that fetches JSON from a public API&#10;Handle failed network requests cleanly with try/catch"
+                  class="input-field font-mono text-xs"
+                ><%= lessonData.assignmentsText || '' %></textarea>
+              </div>
+
+              <!-- Dynamic External Resources -->
+              <div>
+                <div class="mb-2 flex items-center justify-between">
+                  <label class="label-text mb-0">External Documentation Links</label>
+                  <button type="button" id="add-resource-btn" class="btn-ghost py-1.5 text-xs text-accent">
+                    <i data-lucide="plus" class="h-3.5 w-3.5"></i>
+                    <span>Add Link</span>
+                  </button>
+                </div>
+
+                <div id="resources-container" class="space-y-2.5">
+                  <% const existingResources = (lessonData.resources && lessonData.resources.length > 0) ? lessonData.resources : [{ title: '', url: '' }]; %>
+                  <% existingResources.forEach((resItem) => { %>
+                    <div data-resource-row class="grid grid-cols-1 gap-2 sm:grid-cols-12 items-center">
+                      <div class="sm:col-span-5">
+                        <input
+                          type="text"
+                          name="resourceTitles[]"
+                          value="<%= resItem.title || '' %>"
+                          placeholder="Resource title (e.g., MDN Docs)"
+                          maxlength="120"
+                          class="input-field"
+                        />
+                      </div>
+                      <div class="sm:col-span-6">
+                        <input
+                          type="url"
+                          name="resourceUrls[]"
+                          value="<%= resItem.url || '' %>"
+                          placeholder="https://developer.mozilla.org/..."
+                          maxlength="500"
+                          class="input-field"
+                        />
+                      </div>
+                      <div class="sm:col-span-1 flex sm:justify-end">
+                        <button
+                          type="button"
+                          data-remove-resource
+                          aria-label="Remove resource"
+                          class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border text-text-muted transition-colors hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-400"
+                        >
+                          <i data-lucide="trash-2" class="h-4 w-4"></i>
+                        </button>
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+
+              <label class="flex items-start gap-3 rounded-lg border border-border bg-bg/60 p-4 cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="published"
+                  <%= lessonData.published ? 'checked' : '' %>
+                  class="mt-0.5 h-4 w-4 rounded border-border bg-bg text-accent focus:ring-accent"
+                />
+                <div>
+                  <p class="text-sm font-medium text-text-main">Publish lesson</p>
+                  <p class="text-xs text-text-muted">Only published lessons inside published paths are visible to students.</p>
+                </div>
+              </label>
+
+              <div class="flex items-center justify-end gap-3 pt-2 border-t border-border">
+                <a href="/admin/lessons" class="btn-secondary">Cancel</a>
+                <button type="submit" class="btn-primary">
+                  <%= isEdit ? 'Save Changes' : 'Create Lesson' %>
+                </button>
+              </div>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/scripts') %>

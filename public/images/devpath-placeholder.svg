@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#101713"/>
+  <rect x="1" y="1" width="798" height="448" stroke="#25342A" stroke-width="2"/>
+  <g opacity="0.18">
+    <path d="M0 90H800M0 180H800M0 270H800M0 360H800" stroke="#22C55E" stroke-width="1"/>
+    <path d="M160 0V450M320 0V450M480 0V450M640 0V450" stroke="#22C55E" stroke-width="1"/>
+  </g>
+  <rect x="332" y="157" width="136" height="136" rx="24" fill="#141C17" stroke="#22C55E" stroke-opacity="0.45" stroke-width="2"/>
+  <path d="M376 205L356 225L376 245" stroke="#22C55E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M424 205L444 225L424 245" stroke="#22C55E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M408 197L392 253" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>
+  <text x="400" y="340" text-anchor="middle" fill="#F3F4F6" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="600" letter-spacing="0.08em">DEVPATH</text>
+  <text x="400" y="368" text-anchor="middle" fill="#9CA3AF" font-family="system-ui, -apple-system, sans-serif" font-size="14">CURATED LEARNING PATH</text>
+</svg>

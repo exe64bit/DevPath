@@ -1,0 +1,126 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', {
+      pageHeading: isEdit ? 'Edit Learning Path' : 'Create Learning Path'
+    }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <div class="mx-auto max-w-2xl space-y-5">
+        <a href="/admin/paths" class="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-main transition-colors">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          <span>Back to Learning Paths</span>
+        </a>
+
+        <div class="card p-6 sm:p-7">
+          <% if (errors && errors.length > 0) { %>
+            <div class="mb-5 rounded-lg border border-red-500/35 bg-red-500/10 p-4 text-sm text-red-400">
+              <ul class="space-y-1">
+                <% errors.forEach((err) => { %>
+                  <li class="flex items-start gap-2">
+                    <i data-lucide="alert-circle" class="h-4 w-4 shrink-0 mt-0.5"></i>
+                    <span><%= err %></span>
+                  </li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+
+          <form action="<%= formAction %>" method="POST" class="space-y-5" data-loading-btn="Saving...">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+            <div>
+              <label for="title" class="label-text">Title <span class="text-red-400">*</span></label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                required
+                minlength="3"
+                maxlength="120"
+                value="<%= pathData.title || '' %>"
+                placeholder="e.g., Full-Stack JavaScript Roadmap"
+                class="input-field"
+              />
+            </div>
+
+            <div>
+              <label for="description" class="label-text">Description <span class="text-red-400">*</span></label>
+              <textarea
+                id="description"
+                name="description"
+                rows="4"
+                required
+                minlength="10"
+                maxlength="2000"
+                placeholder="Describe what students will learn and why this sequence works..."
+                class="input-field"
+              ><%= pathData.description || '' %></textarea>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label for="difficulty" class="label-text">Difficulty Level</label>
+                <select id="difficulty" name="difficulty" class="input-field">
+                  <option value="Beginner" <%= pathData.difficulty === 'Beginner' ? 'selected' : '' %>>Beginner</option>
+                  <option value="Intermediate" <%= pathData.difficulty === 'Intermediate' ? 'selected' : '' %>>Intermediate</option>
+                  <option value="Advanced" <%= pathData.difficulty === 'Advanced' ? 'selected' : '' %>>Advanced</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="estimatedDuration" class="label-text">Estimated Duration</label>
+                <input
+                  id="estimatedDuration"
+                  name="estimatedDuration"
+                  type="text"
+                  maxlength="60"
+                  value="<%= pathData.estimatedDuration || '' %>"
+                  placeholder="e.g., 12 hours or 4 weeks"
+                  class="input-field"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="thumbnail" class="label-text">Thumbnail Image URL <span class="text-xs font-normal text-text-muted">(optional)</span></label>
+              <input
+                id="thumbnail"
+                name="thumbnail"
+                type="url"
+                maxlength="500"
+                value="<%= pathData.thumbnail || '' %>"
+                placeholder="https://example.com/cover.png"
+                class="input-field"
+              />
+              <p class="mt-1 text-xs text-text-muted">Leave blank to use the built-in DevPath dark cover artwork.</p>
+            </div>
+
+            <label class="flex items-start gap-3 rounded-lg border border-border bg-bg/60 p-4 cursor-pointer">
+              <input
+                type="checkbox"
+                name="published"
+                <%= pathData.published ? 'checked' : '' %>
+                class="mt-0.5 h-4 w-4 rounded border-border bg-bg text-accent focus:ring-accent"
+              />
+              <div>
+                <p class="text-sm font-medium text-text-main">Publish learning path</p>
+                <p class="text-xs text-text-muted">Published paths are visible to all registered students.</p>
+              </div>
+            </label>
+
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-border">
+              <a href="/admin/paths" class="btn-secondary">Cancel</a>
+              <button type="submit" class="btn-primary">
+                <%= isEdit ? 'Save Changes' : 'Create Path' %>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/scripts') %>

@@ -1,0 +1,108 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', {
+      pageHeading: isEdit ? 'Edit Module' : 'Create Module'
+    }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <div class="mx-auto max-w-2xl space-y-5">
+        <a href="/admin/modules" class="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-main transition-colors">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          <span>Back to Modules</span>
+        </a>
+
+        <div class="card p-6 sm:p-7">
+          <% if (errors && errors.length > 0) { %>
+            <div class="mb-5 rounded-lg border border-red-500/35 bg-red-500/10 p-4 text-sm text-red-400">
+              <ul class="space-y-1">
+                <% errors.forEach((err) => { %>
+                  <li class="flex items-start gap-2">
+                    <i data-lucide="alert-circle" class="h-4 w-4 shrink-0 mt-0.5"></i>
+                    <span><%= err %></span>
+                  </li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+
+          <% if (paths.length === 0) { %>
+            <%- include('../../partials/emptyState', {
+              icon: 'map',
+              heading: 'Create a learning path first',
+              description: 'Modules belong inside a learning path. Create one before continuing.',
+              actionHref: '/admin/paths/new',
+              actionLabel: 'Create Learning Path',
+              actionIcon: 'plus'
+            }) %>
+          <% } else { %>
+            <form action="<%= formAction %>" method="POST" class="space-y-5" data-loading-btn="Saving...">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+              <div>
+                <label for="learningPath" class="label-text">Learning Path <span class="text-red-400">*</span></label>
+                <select id="learningPath" name="learningPath" required class="input-field">
+                  <% paths.forEach((p) => { %>
+                    <option value="<%= p._id %>" <%= moduleData.learningPath === p._id.toString() ? 'selected' : '' %>>
+                      <%= p.title %> <%= p.published ? '' : '(Draft)' %>
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div>
+                <label for="title" class="label-text">Module Title <span class="text-red-400">*</span></label>
+                <input
+                  id="title"
+                  name="title"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="140"
+                  value="<%= moduleData.title || '' %>"
+                  placeholder="e.g., Core JavaScript Concepts"
+                  class="input-field"
+                />
+              </div>
+
+              <div>
+                <label for="description" class="label-text">Description <span class="text-xs font-normal text-text-muted">(optional)</span></label>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows="3"
+                  maxlength="1200"
+                  placeholder="Briefly describe the focus of this module..."
+                  class="input-field"
+                ><%= moduleData.description || '' %></textarea>
+              </div>
+
+              <div class="sm:w-40">
+                <label for="order" class="label-text">Order</label>
+                <input
+                  id="order"
+                  name="order"
+                  type="number"
+                  min="0"
+                  max="10000"
+                  value="<%= moduleData.order ?? 1 %>"
+                  class="input-field"
+                />
+              </div>
+
+              <div class="flex items-center justify-end gap-3 pt-2 border-t border-border">
+                <a href="/admin/modules" class="btn-secondary">Cancel</a>
+                <button type="submit" class="btn-primary">
+                  <%= isEdit ? 'Save Changes' : 'Create Module' %>
+                </button>
+              </div>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/scripts') %>

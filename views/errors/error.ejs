@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<div class="flex min-h-screen flex-col">
+  <%- include('../partials/publicNavbar') %>
+
+  <main class="flex flex-1 items-center justify-center px-4 py-16">
+    <div class="card max-w-md w-full p-8 text-center">
+      <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 text-red-400">
+        <i data-lucide="alert-triangle" class="h-7 w-7"></i>
+      </div>
+      <p class="font-mono text-sm font-semibold text-accent">Error <%= statusCode %></p>
+      <h1 class="mt-2 text-2xl font-bold text-text-main"><%= title %></h1>
+      <p class="mt-3 text-sm leading-relaxed text-text-muted"><%= message %></p>
+      <div class="mt-7 flex items-center justify-center gap-3">
+        <a href="<%= currentUser ? (currentUser.role === 'admin' ? '/admin' : '/dashboard') : '/' %>" class="btn-primary">
+          <i data-lucide="home" class="h-4 w-4"></i>
+          <span>Back Home</span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/scripts') %>

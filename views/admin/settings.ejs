@@ -1,0 +1,78 @@
+<%- include('../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../partials/topbar', { pageHeading: 'Settings' }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <div class="mx-auto max-w-2xl space-y-6">
+        <%- include('../partials/flash') %>
+
+        <!-- Account Summary -->
+        <section class="card">
+          <h2 class="text-base font-semibold text-text-main">Administrator Account</h2>
+          <p class="mt-1 text-xs text-text-muted">Signed in as platform administrator.</p>
+          <dl class="mt-4 grid gap-4 sm:grid-cols-2 border-t border-border pt-4 text-sm">
+            <div>
+              <dt class="text-xs text-text-muted">Name</dt>
+              <dd class="mt-0.5 font-medium text-text-main"><%= currentUser.name %></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-muted">Email</dt>
+              <dd class="mt-0.5 font-medium text-text-main"><%= currentUser.email %></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-muted">Role</dt>
+              <dd class="mt-1"><span class="badge-green">Admin</span></dd>
+            </div>
+            <div>
+              <dt class="text-xs text-text-muted">Environment</dt>
+              <dd class="mt-1 font-mono text-xs text-text-main"><%= nodeEnv %></dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Update Password -->
+        <section class="card">
+          <h2 class="text-base font-semibold text-text-main">Change Password</h2>
+          <p class="mt-1 text-xs text-text-muted">Use a strong unique password with at least 8 characters, letters, and numbers.</p>
+
+          <% if (errors && errors.length > 0) { %>
+            <div class="mt-4 rounded-lg border border-red-500/35 bg-red-500/10 p-3.5 text-sm text-red-400">
+              <ul class="space-y-1">
+                <% errors.forEach((err) => { %>
+                  <li><%= err %></li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+
+          <form action="/admin/settings/password" method="POST" class="mt-5 space-y-4">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+            <div>
+              <label for="currentPassword" class="label-text">Current Password</label>
+              <input id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password" class="input-field" />
+            </div>
+
+            <div>
+              <label for="newPassword" class="label-text">New Password</label>
+              <input id="newPassword" name="newPassword" type="password" required minlength="8" autocomplete="new-password" class="input-field" />
+            </div>
+
+            <div>
+              <label for="confirmPassword" class="label-text">Confirm New Password</label>
+              <input id="confirmPassword" name="confirmPassword" type="password" required minlength="8" autocomplete="new-password" class="input-field" />
+            </div>
+
+            <div class="pt-2">
+              <button type="submit" class="btn-primary">Update Password</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<%- include('../partials/scripts') %>

@@ -1,0 +1,120 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', {
+      pageHeading: 'Modules',
+      headerAction: { href: selectedPathId ? `/admin/modules/new?path=${selectedPathId}` : '/admin/modules/new', label: 'New Module', icon: 'plus' }
+    }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-5">
+      <%- include('../../partials/flash') %>
+
+      <form action="/admin/modules" method="GET" class="card p-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label for="path-filter" class="text-xs font-medium uppercase tracking-wider text-text-muted shrink-0">Filter by Path</label>
+        <select id="path-filter" name="path" data-auto-submit class="input-field sm:max-w-sm">
+          <option value="">All Learning Paths</option>
+          <% paths.forEach((p) => { %>
+            <option value="<%= p._id %>" <%= selectedPathId === p._id.toString() ? 'selected' : '' %>>
+              <%= p.title %> <%= p.published ? '' : '(Draft)' %>
+            </option>
+          <% }) %>
+        </select>
+        <% if (selectedPathId) { %>
+          <a href="/admin/modules" class="btn-secondary py-2 text-xs">Show All</a>
+        <% } %>
+      </form>
+
+      <% if (modules.length > 0) { %>
+        <div class="card p-0 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-border bg-sidebar/60">
+                <tr>
+                  <th class="table-th w-20">Order</th>
+                  <th class="table-th">Module</th>
+                  <th class="table-th">Learning Path</th>
+                  <th class="table-th">Lessons</th>
+                  <th class="table-th text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <% modules.forEach((mod) => { %>
+                  <tr class="hover:bg-card-hover/40 transition-colors">
+                    <td class="table-td">
+                      <div class="flex items-center gap-1">
+                        <span class="font-mono text-xs text-text-muted w-6"><%= mod.order %></span>
+                        <form action="/admin/modules/<%= mod._id %>/reorder" method="POST">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <input type="hidden" name="direction" value="up" />
+                          <button type="submit" class="btn-ghost p-1" title="Move up">
+                            <i data-lucide="chevron-up" class="h-3.5 w-3.5"></i>
+                          </button>
+                        </form>
+                        <form action="/admin/modules/<%= mod._id %>/reorder" method="POST">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <input type="hidden" name="direction" value="down" />
+                          <button type="submit" class="btn-ghost p-1" title="Move down">
+                            <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                    <td class="table-td">
+                      <p class="font-medium text-text-main"><%= mod.title %></p>
+                      <% if (mod.description) { %>
+                        <p class="mt-0.5 line-clamp-1 text-xs text-text-muted max-w-md"><%= mod.description %></p>
+                      <% } %>
+                    </td>
+                    <td class="table-td text-xs text-text-muted">
+                      <%= mod.learningPath ? mod.learningPath.title : '—' %>
+                    </td>
+                    <td class="table-td">
+                      <a href="/admin/lessons?module=<%= mod._id %>" class="badge-green hover:bg-accent/20 transition-colors">
+                        <%= mod.lessonCount %> lessons
+                      </a>
+                    </td>
+                    <td class="table-td">
+                      <div class="flex items-center justify-end gap-1.5">
+                        <a href="/admin/lessons/new?module=<%= mod._id %>" class="btn-ghost px-2.5 py-1.5 text-xs text-accent" title="Add lesson">
+                          <i data-lucide="plus" class="h-4 w-4"></i>
+                        </a>
+                        <a href="/admin/modules/<%= mod._id %>/edit" class="btn-ghost px-2.5 py-1.5 text-xs" title="Edit module">
+                          <i data-lucide="pencil" class="h-4 w-4"></i>
+                        </a>
+                        <form
+                          action="/admin/modules/<%= mod._id %>/delete"
+                          method="POST"
+                          data-confirm-title="Delete module?"
+                          data-confirm-message="Deleting &quot;<%= mod.title %>&quot; will permanently remove all its lessons and student progress records."
+                          data-confirm-label="Delete Module"
+                        >
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button type="submit" class="btn-ghost px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300" title="Delete module">
+                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } else { %>
+        <%- include('../../partials/emptyState', {
+          icon: 'layers',
+          heading: 'No modules found',
+          description: paths.length === 0 ? 'Create a learning path first before adding modules.' : 'Add a module to organize lessons inside your learning path.',
+          actionHref: paths.length === 0 ? '/admin/paths/new' : (selectedPathId ? `/admin/modules/new?path=${selectedPathId}` : '/admin/modules/new'),
+          actionLabel: paths.length === 0 ? 'Create Learning Path' : 'Add Module',
+          actionIcon: 'plus'
+        }) %>
+      <% } %>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/confirmModal') %>
+<%- include('../../partials/scripts') %>

@@ -1,0 +1,83 @@
+<div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-black/65 backdrop-blur-sm lg:hidden"></div>
+
+<aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col border-r border-border bg-sidebar transition-transform duration-200 lg:translate-x-0">
+  <div class="flex h-16 items-center justify-between border-b border-border px-5">
+    <a href="/admin" class="flex items-center gap-2.5">
+      <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-accent/35 bg-accent/10 text-accent">
+        <i data-lucide="shield" class="h-4 w-4"></i>
+      </span>
+      <div class="flex items-center gap-1.5">
+        <span class="text-base font-bold tracking-tight text-text-main">Dev<span class="text-accent">Path</span></span>
+        <span class="rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-accent">Admin</span>
+      </div>
+    </a>
+    <button type="button" id="sidebar-close-btn" aria-label="Close sidebar" class="rounded-lg p-1.5 text-text-muted hover:bg-card hover:text-text-main lg:hidden">
+      <i data-lucide="x" class="h-5 w-5"></i>
+    </button>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+    <p class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted/70">Management</p>
+    <a href="/admin" class="<%= activeNav === 'overview' ? 'nav-link-active' : 'nav-link' %>">
+      <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+      <span>Overview</span>
+    </a>
+    <a href="/admin/paths" class="<%= activeNav === 'paths' ? 'nav-link-active' : 'nav-link' %>">
+      <i data-lucide="map" class="h-4 w-4"></i>
+      <span>Learning Paths</span>
+    </a>
+    <a href="/admin/modules" class="<%= activeNav === 'modules' ? 'nav-link-active' : 'nav-link' %>">
+      <i data-lucide="layers" class="h-4 w-4"></i>
+      <span>Modules</span>
+    </a>
+    <a href="/admin/lessons" class="<%= activeNav === 'lessons' ? 'nav-link-active' : 'nav-link' %>">
+      <i data-lucide="play-square" class="h-4 w-4"></i>
+      <span>Lessons</span>
+    </a>
+
+    <div class="pt-4">
+      <p class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted/70">Learners</p>
+      <a href="/admin/students" class="<%= activeNav === 'students' ? 'nav-link-active' : 'nav-link' %>">
+        <i data-lucide="users" class="h-4 w-4"></i>
+        <span>Students</span>
+      </a>
+      <a href="/admin/progress" class="<%= activeNav === 'progress' ? 'nav-link-active' : 'nav-link' %>">
+        <i data-lucide="bar-chart-3" class="h-4 w-4"></i>
+        <span>Student Progress</span>
+      </a>
+    </div>
+
+    <div class="pt-4">
+      <p class="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-muted/70">System</p>
+      <a href="/admin/settings" class="<%= activeNav === 'settings' ? 'nav-link-active' : 'nav-link' %>">
+        <i data-lucide="settings" class="h-4 w-4"></i>
+        <span>Settings</span>
+      </a>
+      <a href="/dashboard" class="nav-link">
+        <i data-lucide="external-link" class="h-4 w-4"></i>
+        <span>Student View</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="border-t border-border p-4">
+    <% if (currentUser) { %>
+      <div class="mb-3 flex items-center gap-3">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-xs font-bold uppercase text-accent">
+          <%= currentUser.name.slice(0, 2) %>
+        </div>
+        <div class="min-w-0">
+          <p class="truncate text-sm font-medium text-text-main"><%= currentUser.name %></p>
+          <p class="truncate text-xs text-text-muted"><%= currentUser.email %></p>
+        </div>
+      </div>
+      <form action="/logout" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button type="submit" class="btn-secondary w-full py-2 text-xs">
+          <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+          <span>Sign Out</span>
+        </button>
+      </form>
+    <% } %>
+  </div>
+</aside>

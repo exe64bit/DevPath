@@ -1,0 +1,110 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', { pageHeading: 'Student Progress' }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
+      <a href="/admin/students" class="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-main transition-colors">
+        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+        <span>Back to Students</span>
+      </a>
+
+      <!-- Student Header Card -->
+      <section class="card flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-4">
+          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-accent/35 bg-accent/10 text-lg font-bold uppercase text-accent">
+            <%= student.name.slice(0, 2) %>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-text-main"><%= student.name %></h2>
+            <p class="text-sm text-text-muted"><%= student.email %></p>
+            <p class="mt-0.5 text-xs text-text-muted">Joined <%= formatDate(student.createdAt) %></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 sm:text-right border-t sm:border-t-0 border-border pt-4 sm:pt-0">
+          <div>
+            <p class="text-xl font-bold text-accent"><%= summary.overallPercent %>%</p>
+            <p class="text-xs text-text-muted">Overall</p>
+          </div>
+          <div>
+            <p class="text-xl font-bold text-text-main"><%= summary.totalCompleted %></p>
+            <p class="text-xs text-text-muted">Completed</p>
+          </div>
+          <div>
+            <p class="text-xl font-bold text-text-main"><%= summary.startedPaths %></p>
+            <p class="text-xs text-text-muted">Paths Started</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Per-path Progress -->
+      <section class="space-y-3">
+        <h3 class="text-base font-semibold text-text-main">Progress by Learning Path</h3>
+        <% if (paths.length > 0) { %>
+          <div class="grid gap-4 md:grid-cols-2">
+            <% paths.forEach((p) => { %>
+              <div class="card">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 class="font-semibold text-text-main"><%= p.title %></h4>
+                    <div class="mt-1.5 flex items-center gap-2">
+                      <span class="<%= difficultyBadgeClass(p.difficulty) %>"><%= p.difficulty %></span>
+                      <% if (!p.published) { %>
+                        <span class="badge">Draft</span>
+                      <% } %>
+                    </div>
+                  </div>
+                  <span class="text-sm font-semibold <%= p.progressPercent === 100 ? 'text-accent' : 'text-text-main' %>"><%= p.progressPercent %>%</span>
+                </div>
+                <div class="progress-track mt-4">
+                  <div class="progress-fill" style="width: <%= p.progressPercent %>%"></div>
+                </div>
+                <p class="mt-2 text-xs text-text-muted">
+                  <%= p.completedLessons %> of <%= p.totalLessons %> lessons completed
+                </p>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="text-sm text-text-muted">No learning paths available yet.</p>
+        <% } %>
+      </section>
+
+      <!-- Recent Completions -->
+      <section class="card p-0 overflow-hidden">
+        <div class="border-b border-border px-5 py-4">
+          <h3 class="text-sm font-semibold text-text-main">Recent Lesson Completions</h3>
+        </div>
+        <% if (recentCompletions.length > 0) { %>
+          <ul class="divide-y divide-border">
+            <% recentCompletions.forEach((item) => { %>
+              <li class="flex items-center justify-between gap-3 px-5 py-3.5">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <i data-lucide="check-circle-2" class="h-4 w-4 shrink-0 text-accent mt-0.5"></i>
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-text-main"><%= item.lesson.title %></p>
+                    <p class="truncate text-xs text-text-muted">
+                      <%= item.learningPath.title %>
+                      <% if (item.lesson.module) { %>
+                        &middot; <%= item.lesson.module.title %>
+                      <% } %>
+                    </p>
+                  </div>
+                </div>
+                <span class="text-xs text-text-muted shrink-0"><%= formatRelativeDate(item.completedAt) %></span>
+              </li>
+            <% }) %>
+          </ul>
+        <% } else { %>
+          <div class="p-8 text-center text-sm text-text-muted">
+            This student has not completed any lessons yet.
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/scripts') %>

@@ -1,0 +1,138 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', {
+      pageHeading: 'Lessons',
+      headerAction: { href: selectedModuleId ? `/admin/lessons/new?module=${selectedModuleId}` : '/admin/lessons/new', label: 'New Lesson', icon: 'plus' }
+    }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-5">
+      <%- include('../../partials/flash') %>
+
+      <form action="/admin/lessons" method="GET" class="card p-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <select name="path" data-auto-submit class="input-field sm:w-64">
+          <option value="">All Learning Paths</option>
+          <% paths.forEach((p) => { %>
+            <option value="<%= p._id %>" <%= selectedPathId === p._id.toString() ? 'selected' : '' %>><%= p.title %></option>
+          <% }) %>
+        </select>
+
+        <select name="module" data-auto-submit class="input-field sm:w-64">
+          <option value="">All Modules</option>
+          <% modules.forEach((m) => { %>
+            <option value="<%= m._id %>" <%= selectedModuleId === m._id.toString() ? 'selected' : '' %>>
+              <%= m.learningPath ? m.learningPath.title + ' — ' : '' %><%= m.title %>
+            </option>
+          <% }) %>
+        </select>
+
+        <% if (selectedPathId || selectedModuleId) { %>
+          <a href="/admin/lessons" class="btn-secondary py-2 text-xs">Reset Filters</a>
+        <% } %>
+      </form>
+
+      <% if (lessons.length > 0) { %>
+        <div class="card p-0 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-border bg-sidebar/60">
+                <tr>
+                  <th class="table-th w-24">Order</th>
+                  <th class="table-th">Lesson</th>
+                  <th class="table-th">Module / Path</th>
+                  <th class="table-th">Duration</th>
+                  <th class="table-th">Status</th>
+                  <th class="table-th text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <% lessons.forEach((lesson) => { %>
+                  <tr class="hover:bg-card-hover/40 transition-colors">
+                    <td class="table-td">
+                      <div class="flex items-center gap-1">
+                        <span class="font-mono text-xs text-text-muted w-6"><%= lesson.order %></span>
+                        <form action="/admin/lessons/<%= lesson._id %>/reorder" method="POST">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <input type="hidden" name="direction" value="up" />
+                          <button type="submit" class="btn-ghost p-1" title="Move up">
+                            <i data-lucide="chevron-up" class="h-3.5 w-3.5"></i>
+                          </button>
+                        </form>
+                        <form action="/admin/lessons/<%= lesson._id %>/reorder" method="POST">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <input type="hidden" name="direction" value="down" />
+                          <button type="submit" class="btn-ghost p-1" title="Move down">
+                            <i data-lucide="chevron-down" class="h-3.5 w-3.5"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                    <td class="table-td">
+                      <p class="font-medium text-text-main"><%= lesson.title %></p>
+                      <p class="mt-0.5 text-xs text-text-muted">
+                        <%= (lesson.learningObjectives || []).length %> objectives &middot;
+                        <%= (lesson.resources || []).length %> resources &middot;
+                        <%= (lesson.assignments || []).length %> tasks
+                      </p>
+                    </td>
+                    <td class="table-td text-xs">
+                      <p class="text-text-main"><%= lesson.module ? lesson.module.title : '—' %></p>
+                      <p class="text-text-muted"><%= lesson.module && lesson.module.learningPath ? lesson.module.learningPath.title : '' %></p>
+                    </td>
+                    <td class="table-td text-xs text-text-muted whitespace-nowrap"><%= lesson.duration || '—' %></td>
+                    <td class="table-td">
+                      <span class="<%= lesson.published ? 'badge-green' : 'badge' %>">
+                        <%= lesson.published ? 'Published' : 'Draft' %>
+                      </span>
+                    </td>
+                    <td class="table-td">
+                      <div class="flex items-center justify-end gap-1.5">
+                        <a href="/lessons/<%= lesson._id %>" class="btn-ghost px-2.5 py-1.5 text-xs" title="Preview lesson">
+                          <i data-lucide="external-link" class="h-4 w-4"></i>
+                        </a>
+                        <form action="/admin/lessons/<%= lesson._id %>/toggle-publish" method="POST">
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button type="submit" class="btn-ghost px-2.5 py-1.5 text-xs" title="<%= lesson.published ? 'Unpublish' : 'Publish' %>">
+                            <i data-lucide="<%= lesson.published ? 'eye-off' : 'eye' %>" class="h-4 w-4"></i>
+                          </button>
+                        </form>
+                        <a href="/admin/lessons/<%= lesson._id %>/edit" class="btn-ghost px-2.5 py-1.5 text-xs" title="Edit lesson">
+                          <i data-lucide="pencil" class="h-4 w-4"></i>
+                        </a>
+                        <form
+                          action="/admin/lessons/<%= lesson._id %>/delete"
+                          method="POST"
+                          data-confirm-title="Delete lesson?"
+                          data-confirm-message="Deleting &quot;<%= lesson.title %>&quot; will also remove any student completion records for it."
+                          data-confirm-label="Delete Lesson"
+                        >
+                          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                          <button type="submit" class="btn-ghost px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-500/10 hover:text-red-300" title="Delete lesson">
+                            <i data-lucide="trash-2" class="h-4 w-4"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      <% } else { %>
+        <%- include('../../partials/emptyState', {
+          icon: 'play-square',
+          heading: 'No lessons yet',
+          description: modules.length === 0 ? 'Create a module first so you can attach lessons to it.' : 'Add your first curated YouTube video lesson with objectives and practice tasks.',
+          actionHref: modules.length === 0 ? '/admin/modules/new' : (selectedModuleId ? `/admin/lessons/new?module=${selectedModuleId}` : '/admin/lessons/new'),
+          actionLabel: modules.length === 0 ? 'Create Module' : 'Add Lesson',
+          actionIcon: 'plus'
+        }) %>
+      <% } %>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/confirmModal') %>
+<%- include('../../partials/scripts') %>

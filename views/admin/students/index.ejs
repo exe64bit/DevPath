@@ -1,0 +1,110 @@
+<%- include('../../partials/head') %>
+<div class="min-h-screen bg-bg">
+  <%- include('../../partials/adminSidebar') %>
+
+  <div class="lg:pl-64 flex min-h-screen flex-col">
+    <%- include('../../partials/topbar', { pageHeading: 'Students' }) %>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-5">
+      <%- include('../../partials/flash') %>
+
+      <form action="/admin/students" method="GET" class="card p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="relative flex-1 sm:max-w-md">
+          <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"></i>
+          <input
+            type="text"
+            name="q"
+            value="<%= search %>"
+            placeholder="Search by name or email..."
+            class="input-field pl-10"
+          />
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="submit" class="btn-primary py-2.5 text-xs">Search</button>
+          <% if (search) { %>
+            <a href="/admin/students" class="btn-secondary py-2.5 text-xs">Clear</a>
+          <% } %>
+          <span class="badge ml-2"><%= totalStudents %> total</span>
+        </div>
+      </form>
+
+      <% if (students.length > 0) { %>
+        <div class="card p-0 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-border bg-sidebar/60">
+                <tr>
+                  <th class="table-th">Student</th>
+                  <th class="table-th">Completed Lessons</th>
+                  <th class="table-th">Overall Progress</th>
+                  <th class="table-th">Last Active</th>
+                  <th class="table-th">Joined</th>
+                  <th class="table-th text-right">Details</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <% students.forEach((student) => { %>
+                  <tr class="hover:bg-card-hover/40 transition-colors">
+                    <td class="table-td">
+                      <div class="flex items-center gap-3">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-xs font-bold uppercase text-accent">
+                          <%= student.name.slice(0, 2) %>
+                        </div>
+                        <div class="min-w-0">
+                          <p class="truncate font-medium text-text-main"><%= student.name %></p>
+                          <p class="truncate text-xs text-text-muted"><%= student.email %></p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="table-td text-sm text-text-main">
+                      <%= student.completedCount %> <span class="text-xs text-text-muted">/ <%= totalPublishedLessons %></span>
+                    </td>
+                    <td class="table-td min-w-[160px]">
+                      <div class="flex items-center gap-2.5">
+                        <div class="progress-track flex-1">
+                          <div class="progress-fill" style="width: <%= student.overallPercent %>%"></div>
+                        </div>
+                        <span class="text-xs font-medium text-accent w-9 text-right"><%= student.overallPercent %>%</span>
+                      </div>
+                    </td>
+                    <td class="table-td text-xs text-text-muted whitespace-nowrap">
+                      <%= student.lastActive ? formatRelativeDate(student.lastActive) : 'No activity' %>
+                    </td>
+                    <td class="table-td text-xs text-text-muted whitespace-nowrap"><%= formatDate(student.createdAt) %></td>
+                    <td class="table-td text-right">
+                      <a href="/admin/students/<%= student._id %>/progress" class="btn-secondary py-1.5 px-3 text-xs">
+                        View Progress
+                      </a>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <% if (pagination.totalPages > 1) { %>
+          <div class="flex items-center justify-between pt-2">
+            <p class="text-xs text-text-muted">Page <%= pagination.page %> of <%= pagination.totalPages %></p>
+            <div class="flex gap-2">
+              <% if (pagination.hasPrev) { %>
+                <a href="/admin/students?page=<%= pagination.page - 1 %><%= search ? '&q=' + encodeURIComponent(search) : '' %>" class="btn-secondary py-1.5 px-3 text-xs">Previous</a>
+              <% } %>
+              <% if (pagination.hasNext) { %>
+                <a href="/admin/students?page=<%= pagination.page + 1 %><%= search ? '&q=' + encodeURIComponent(search) : '' %>" class="btn-secondary py-1.5 px-3 text-xs">Next</a>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+      <% } else { %>
+        <%- include('../../partials/emptyState', {
+          icon: 'users',
+          heading: search ? 'No matching students' : 'No students registered yet',
+          description: search ? 'Try searching with a different name or email address.' : 'Once friends create accounts on DevPath, they will appear here.'
+        }) %>
+      <% } %>
+    </main>
+  </div>
+</div>
+<%- include('../../partials/scripts') %>

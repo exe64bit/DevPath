@@ -1,0 +1,46 @@
+{
+  "name": "devpath",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/css/styles.css --minify",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./public/css/styles.css --watch",
+    "copy:vendor": "node -e \"const fs=require('fs');fs.mkdirSync('public/vendor',{recursive:true});fs.copyFileSync('node_modules/lucide/dist/umd/lucide.min.js','public/vendor/lucide.min.js');\"",
+    "build": "npm run copy:vendor && npm run build:css",
+    "seed:admin": "node scripts/seedAdmin.js",
+    "seed:demo": "node scripts/seedDemo.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/exe64bit/DevPath.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/exe64bit/DevPath/issues"
+  },
+  "homepage": "https://github.com/exe64bit/DevPath#readme",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "connect-mongo": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
+    "lucide": "^1.96.0",
+    "method-override": "^3.0.0",
+    "mongoose": "^9.13.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "tailwindcss": "^3.4.19"
+  }
+}
